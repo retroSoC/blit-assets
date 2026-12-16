@@ -1,0 +1,45 @@
+name: Asset repository checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: blit-assets/verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only short text policies and checks belong in Git
+        run: |
+          python - <<'PY'
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          allowed = {".gitignore", "README.md", "CONTRIBUTING.md", "AGENTS.md",
+                     "LICENSE", "LICENSING.md", ".github/pull_request_template.md",
+                     ".github/workflows/policy.yml"}
+          seen = set()
+          for revision in git("rev-list", "HEAD").decode().splitlines():
+              for entry in git("ls-tree", "-rz", revision).split(b"\0"):
+                  if not entry:
+                      continue
+                  props, path = entry.decode().split("\t", 1)
+                  mode, kind, oid = props.split()
+                  if mode != "100644" or kind != "blob" or path not in allowed:
+                      raise SystemExit("Unexpected path or mode in " + revision)
+                  if oid not in seen:
+                      if int(git("cat-file", "-s", oid)) > 65536:
+                          raise SystemExit("Oversized policy file")
+                      content = git("cat-file", "blob", oid).decode()
+                      if "\0" in content:
+                          raise SystemExit("Binary content in policy file")
+                      seen.add(oid)
+          PY

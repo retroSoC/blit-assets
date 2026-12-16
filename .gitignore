@@ -1,0 +1,9 @@
+# Only governance and verification belong in Git.
+*
+!/.gitignore
+!/*.md
+!/LICENSE
+!/.github/
+!/.github/workflows/
+!/.github/workflows/policy.yml
+!/.github/pull_request_template.md
