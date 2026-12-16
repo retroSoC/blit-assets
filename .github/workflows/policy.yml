@@ -24,7 +24,7 @@ jobs:
           def git(*args):
               return subprocess.check_output(["git", *args])
           allowed = {".gitignore", "README.md", "CONTRIBUTING.md", "AGENTS.md",
-                     "LICENSE", "LICENSING.md", ".github/pull_request_template.md",
+                     "LICENSE", "LICENSING.md", ".github/main-ruleset.json", ".github/pull_request_template.md",
                      ".github/workflows/policy.yml"}
           seen = set()
           for revision in git("rev-list", "HEAD").decode().splitlines():

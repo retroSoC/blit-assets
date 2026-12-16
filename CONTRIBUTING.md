@@ -19,3 +19,18 @@ all rights before sharing drafts. Use protected squash merges.
    and document the correction without rewriting history.
 
 Publishing assets does not approve publication of the magazine.
+
+## Repository settings
+
+After the authorized initial push, confirm the default branch is main.
+Keep only squash merges enabled and delete merged development heads.
+Require the successful GitHub Actions check `blit-assets/verify` on an
+up-to-date PR. Resolve conversations and block force pushes and deletions.
+The proposed active ruleset is in `.github/main-ruleset.json`. Inspect
+existing rules before applying it so an existing policy is preserved.
+
+Before the first release, enable immutable releases in the repository
+settings. Check both the live branch rules and immutability setting through
+the GitHub API. The files in this repository document the intended settings.
+They do not change server policy on their own. Leave Actions read-only
+and keep upload credentials out of the workflow.

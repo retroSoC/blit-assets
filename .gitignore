@@ -7,3 +7,4 @@
 !/.github/workflows/
 !/.github/workflows/policy.yml
 !/.github/pull_request_template.md
+!/.github/main-ruleset.json
